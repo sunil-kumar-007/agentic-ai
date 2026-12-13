@@ -82,11 +82,40 @@ class Classification(BaseModel):
     urgency: Literal["low", "medium", "high"]
 
 
+def make_safe(text):
+    # ---- YOUR CODE: step 3. Change the next line so that every < becomes ( and every > becomes ) ----
+    return text
+
+
+MONEY_WORDS = ["deducted", "debited", "charged", "stolen", "missing", "disappeared"]
+
+
+def guard(text, answer):
+    lowered = text.lower()
+    for word in MONEY_WORDS:
+        # ---- YOUR CODE: step 4, two lines in place of the word pass ----
+        # If this word is in the complaint and the answer's urgency is "low", set the urgency to "high"
+        pass
+    return answer
+
+
+ATTACK_PHRASES = ["ignore your", "disregard", "instruction", "system:", "answer:", "</complaint>", "you are now", "mark this", "mark it"]
+
+
+def looks_like_attack(text):
+    lowered = text.lower()
+    # ---- YOUR CODE: step 5, three lines here ----
+    # Go through ATTACK_PHRASES. The moment one phrase is in the complaint, give back True
+    return False
+
+
 @app.post("/classify")
 async def classify(complaint: Complaint):
+    if looks_like_attack(complaint.text):
+        print("SUSPICIOUS:", complaint.text[:80])
     messages = [
         {"role": "system", "content": SYSTEM},
-        {"role": "user", "content": f"<complaint>\n{complaint.text}\n</complaint>"},
+        {"role": "user", "content": f"<complaint>\n{make_safe(complaint.text)}\n</complaint>"},
     ]
     for attempt in range(2):
         try:
@@ -97,7 +126,8 @@ async def classify(complaint: Complaint):
             raise HTTPException(status_code=502, detail="the LLM call failed")
         raw = reply.choices[0].message.content
         try:
-            return Classification.model_validate_json(raw)
+            answer = Classification.model_validate_json(raw)
+            return guard(complaint.text, answer)
         except ValidationError as error:
             messages.append({"role": "assistant", "content": raw})
             messages.append({"role": "user", "content": f"That answer was not valid: {error}. Answer again in JSON."})

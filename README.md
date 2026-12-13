@@ -250,16 +250,16 @@ Saving a prompt `.txt` file does not restart the server: switch versions by chan
 
 ## Session 17 — Measure it
 
-You continue with your Session 14 work in `mywork` (`branch_api.py`, `check_prompt.py`, the `prompts` folder). You get a golden set of 20 labelled complaints, write a script that gives the prompt in use three numbers and keeps every run in a log, decide one experiment with those numbers (a prompt that reasons before it answers), and build an LLM judge that has a score of its own. No new packages.
+You continue with your Session 14 work in `mywork` (`branch_api.py`, `check_prompt.py`, the `prompts` folder). You get a golden set of 20 labelled complaints and a measuring script that is complete except for its counting function, which you write; it gives the prompt in use three numbers and keeps every run in a log. You then decide one experiment with those numbers (a prompt that reasons before it answers), and finish an LLM judge (also a starter) that has a score of its own. No new packages.
 
 | # | Step | Command |
 |---|---|---|
 | 1 | Get today's files (in the `adv-genai` folder) | `git pull` |
-| 2 | Copy the 20 labelled complaints into your folder | `copy starters\s17_golden.csv mywork\golden.csv` |
+| 2 | Copy the 20 labelled complaints and the measuring script (a starter) into your folder | `copy starters\s17_golden.csv mywork\golden.csv` and `copy starters\s17_eval_prompt.py mywork\eval_prompt.py` |
 | 3 | **Terminal B:** start your server and leave it running | `cd mywork` then `uv run uvicorn branch_api:app --reload --port 8008` |
 | 4 | Ask your server which prompt it uses (after step 1 of the class) | open `http://127.0.0.1:8008/prompt` |
-| 5 | Measure the prompt in use (inside `mywork`, after step 2 of the class) | `uv run python eval_prompt.py`, then `type eval_log.csv` |
-| 6 | Copy the judge's two files (inside `mywork`, in step 5 of the class) | `copy ..\starters\s17_judge_cases.csv judge_cases.csv` and `copy ..\starters\s17_judge_v1.txt prompts\judge_v1.txt` |
+| 5 | Measure the prompt in use (inside `mywork`, after you have written `score` in step 2 of the class) | `uv run python eval_prompt.py`, then `type eval_log.csv` |
+| 6 | Copy the judge's three files (inside `mywork`, in step 5 of the class); `judge.py` is a starter, you write `count_agree` | `copy ..\starters\s17_judge_cases.csv judge_cases.csv`, `copy ..\starters\s17_judge_v1.txt prompts\judge_v1.txt` and `copy ..\starters\s17_judge.py judge.py` |
 | 7 | Measure the judge (inside `mywork`) | `uv run python judge.py` |
 | 8 | Fell behind? Copy every file as it is at the end of that step (PowerShell, in `adv-genai`) | `Copy-Item -Recurse -Force catchup\s17\step3\* mywork\` (step1 to step5) |
 | 9 | **Checkpoint** after step 5, in `adv-genai` | `uv run pytest tests/test_s17.py` → `11 passed` |
@@ -273,14 +273,15 @@ One run of the golden set takes about 100 seconds: the script waits 4 seconds be
 
 ## Session 18 — Attack it
 
-You continue with your Session 17 work in `mywork` (`branch_api.py`, `eval_prompt.py`, `golden.csv`, the `prompts` folder). You attack your own `/classify` with ten hostile complaints, measure how many it resists, and add four defences: security rules in a new prompt version, and three small functions in code. No new packages.
+You continue with your Session 17 work in `mywork` (`branch_api.py`, `eval_prompt.py`, `golden.csv`, the `prompts` folder). You attack your own `/classify` with ten hostile complaints, measure how many it resists, and add four defences: security rules in a new prompt version, and three small functions in code. Helper files are given complete; `branch_api.py` is given with the three functions empty, and you write their lines (one, two and three) and one rule of the prompt. No new packages.
 
 | # | Step | Command |
 |---|---|---|
 | 1 | Get today's files (in the `adv-genai` folder) | `git pull` |
-| 2 | Copy the ten attacks into your folder | `copy starters\s18_attacks.csv mywork\attacks.csv` |
+| 2 | Copy today's three files into your folder: the ten attacks, the measuring script (complete), and `branch_api.py` with three functions to fill in. The last two replace your Session 17 files, so push those first | `copy starters\s18_attacks.csv mywork\attacks.csv`, `copy starters\s18_eval_prompt.py mywork\eval_prompt.py` and `copy starters\s18_branch_api.py mywork\branch_api.py` |
 | 3 | **Terminal B:** start your server and leave it running | `cd mywork` then `uv run uvicorn branch_api:app --reload --port 8008` |
 | 4 | Measure the attacks (inside `mywork`, after step 1 of the class) | `uv run python eval_prompt.py attacks.csv` → `both N of 10` = attacks resisted |
+| 4b | Step 2 of the class: the given security rules, to paste at the end of your `prompts\classify_v6.txt` (inside `mywork`) | `code ..\starters\s18_security_rules.txt` |
 | 5 | Measure the golden set again after every defence (inside `mywork`) | `uv run python eval_prompt.py` |
 | 6 | Watch three attacks hit your own endpoint with two pretend models (in `adv-genai`; no key, no internet) | `uv run python starters\s18_attack_demo.py` |
 | 7 | Fell behind? Copy every file as it is at the end of that step (PowerShell, in `adv-genai`) | `Copy-Item -Recurse -Force catchup\s18\step3\* mywork\` (step1 to step5) |
@@ -337,6 +338,75 @@ Command Prompt instead of PowerShell: `xcopy /E /Y catchup\s20\step3 mywork\`. M
 No working `chat_api.py` from Session 19? Copy `catchup\s20\step1`: it holds the Session 19 file and today's first file. The model never runs your function: it sends back a request (a name and arguments), and your code runs it. One answer that needs a tool costs two calls to the model. The real LLM decides for itself whether to ask for a tool, so use a new `session_id` for every try; the demo and the tests use a pretend model and give the same result on every laptop. `tests/test_s19.py` still passes with today's file (the `git pull` brings a small change to it). Your key stays in `.env`: never in code, in chat or in a screenshot.
 
 
+## Session 20b — Function calling II: the tool loop by hand
+
+One round trip becomes a loop. You start from two starter files that replace your Session 20 files: the plumbing is given, and you write the lines that matter (about thirteen, in five steps). In `mywork\bank_tools.py` you finish `to_rupees`, a tool that calls **your own branch API** over HTTP. In `mywork\chat_api.py` you read the given function `tool_loop`, let the model ask again (`choice`), give the loop a limit (`MAX_ROUNDS`), fill a trace of every round, switch on a tool that writes (`open_application`) and stop it from running twice in one turn (`allowed`). No framework. Today both of your services run. No new packages.
+
+| # | Step | Command |
+|---|---|---|
+| 1 | Push your Session 20 work first (inside `mywork`), then get today's files (in the `adv-genai` folder) | `git push`, then `git pull` |
+| 2 | Copy the two starters over your Session 20 files (in `adv-genai`) | `copy starters\s20b_bank_tools.py mywork\bank_tools.py` and `copy starters\s20b_chat_api.py mywork\chat_api.py` |
+| 3 | **Terminal A**: start your branch API and leave it running (no `--reload` today) | `cd mywork` then `uv run uvicorn branch_api:app --port 8008` |
+| 4 | **Terminal B**: start the chat server and leave it running | `cd mywork` then `uv run uvicorn chat_api:app --reload --port 8009` |
+| 5 | Try it by hand (a new `session_id` for every try) | browser: `http://127.0.0.1:8009/docs` → `POST /chat` |
+| 6 | Run the bank's functions alone (inside `mywork`, after step 1 of the class) | `uv run python bank_tools.py` |
+| 7 | See every call of the loop with a pretend model (in `adv-genai`; no key, no internet; the branch API must be running) | `uv run python starters\s20b_loop_demo.py` |
+| 8 | Check one step (in `adv-genai`) | `uv run pytest tests/test_s20b.py -k step1` (step1 to step5) |
+| 9 | Fell behind? Copy today's files as they are at the end of that step, with the later steps still open (PowerShell, in `adv-genai`) | `Copy-Item -Recurse -Force catchup\s20b\step3\* mywork\` (step1 to step5) |
+| 10 | **Checkpoint** after step 5, in `adv-genai` | `uv run pytest tests/test_s20b.py` → `15 passed` |
+| 11 | Save your work | `cd mywork`, `git add chat_api.py bank_tools.py`, `git commit -m "Function calling II: the tool loop, a limit, a trace"`, `git push`, `cd ..` |
+| 12 | After class: the practice set (three small functions, no key needed) | `copy starters\s20b_practice.py mywork\s20b_practice.py`, then `uv run pytest tests/test_s20b_practice.py -k easy` |
+
+Command Prompt instead of PowerShell: `xcopy /E /Y catchup\s20b\step3 mywork\`. Mac / Linux: `cp -r catchup/s20b/step3/* mywork/`.
+
+In the starters every place for your code is marked `# ---- YOUR CODE: step N`, with a comment that says what to write. Until you write step 2, the starter behaves like your Session 20 file: one round of tools. No working `branch_api.py`? Copy the Session 18 files: `Copy-Item -Recurse -Force catchup\s18\step5\* mywork\`. The branch API runs without `--reload` today, so that a save of `chat_api.py` does not restart it and empty its list of applications. A loop costs one model call per round, and every call sends the whole list of messages again; `MAX_ROUNDS` is your limit. `open_application` really creates a record in your branch API: a tool that writes is not a tool that reads. The tests bring their own pretend branch service, so your servers need not run for them; the demo uses your real branch API. `tests/test_s19.py` and `tests/test_s20.py` still pass with today's files (the `git pull` brings a small change to `tests/test_s20.py`). Your key stays in `.env`: never in code, in chat or in a screenshot.
+
+
+---
+
+## Session 21 — LangChain: the same turn, written with a framework
+
+You write the chat turn of Session 20b a second time, with LangChain, in a new file: `mywork\lc_chat.py`. You start from one starter file: the plumbing is given, and you write the lines that matter (about sixteen short ones, in five steps). The model becomes an object (`ChatOpenAI`), a prompt, the model and a parser are joined with the pipe, your `emi` function becomes a tool with a decorator, you write your tool loop again with LangChain's pieces, and then LangChain runs the loop in one line (`create_agent`) and you put your two rules of Session 20b back into it. Your `chat_api.py` is not touched; `bank_tools.py` and your branch API are used as they are. **Two new packages** (`langchain`, `langchain-openai`): run `uv sync` once.
+
+| # | Step | Command |
+|---|---|---|
+| 1 | Push your Session 20b work first (inside `mywork`), then get today's files and the two new packages (in the `adv-genai` folder, with no server running) | `git push`, then `git pull` and `uv sync` |
+| 2 | Copy the starter (a new file; nothing of yours is replaced) | `copy starters\s21_lc_chat.py mywork\lc_chat.py` |
+| 3 | **Terminal A**: start your branch API and leave it running (no `--reload`) | `cd mywork` then `uv run uvicorn branch_api:app --port 8008` |
+| 4 | Run one step at a time (in `adv-genai`); the number is the step | `uv run python mywork\lc_chat.py 1` (1 to 5) |
+| 5 | See what LangChain really sends, and compare your loop with LangChain's loop, with a pretend model (in `adv-genai`, after step 4; no key, no internet; the branch API must be running) | `uv run python starters\s21_lc_demo.py` |
+| 6 | Check one step (in `adv-genai`) | `uv run pytest tests/test_s21.py -k step1` (step1 to step5) |
+| 7 | Fell behind? Copy today's file as it is at the end of that step, with the later steps still open (PowerShell, in `adv-genai`) | `Copy-Item -Recurse -Force catchup\s21\step3\* mywork\` (step1 to step5) |
+| 8 | **Checkpoint** after step 5, in `adv-genai` | `uv run pytest tests/test_s21.py` → `14 passed` |
+| 9 | Save your work | `cd mywork`, `git add lc_chat.py`, `git commit -m "Session 21: the chat turn with LangChain"`, `git push`, `cd ..` |
+| 10 | After class: the practice set (three small tasks, no key needed) | `copy starters\s21_practice.py mywork\s21_practice.py`, then `uv run pytest tests/test_s21_practice.py -k easy` |
+
+Command Prompt instead of PowerShell: `xcopy /E /Y catchup\s21\step3 mywork\`. Mac / Linux: `cp -r catchup/s21/step3/* mywork/`.
+
+In the starter every place for your code is marked `# ---- YOUR CODE: step N`, with a comment that says what to write. A step that is not written yet answers `Step N is not written yet`; that is not an error. `lc_chat.py` uses your finished `bank_tools.py` of Session 20b; if you do not have it: `copy catchup\s20b\step5\bank_tools.py mywork\bank_tools.py`. No working `branch_api.py`? Copy the Session 18 files: `Copy-Item -Recurse -Force catchup\s18\step5\* mywork\`. `ModuleNotFoundError: No module named 'langchain'` means `uv sync` was not run. The versions are pinned in `uv.lock` (langchain 1.6.0, langchain-core 1.9.4, langchain-openai 1.1.9): code from older LangChain tutorials, and from AI assistants that learned from them, often does not run on these. LangChain reads your key from `.env` with `os.getenv`, as your own code did. The key lives in `.env` only: never in code, in chat, in a screenshot or in a question to an AI assistant.
+
+---
+
+## Session 22 — LiteLLM: one call, many models, a fallback and a bill
+
+Until today the name of the model sat in `.env` and your code talked to one provider. Today the model becomes a **setting**: a string such as `groq/openai/gpt-oss-20b`. You write a new file, `mywork\lite_chat.py`, with LiteLLM, from one starter: the plumbing is given, and you write the lines that matter (seventeen short ones, in five steps). One call with `completion(...)`; the same code with a second model; a `Router` with two names of your own (`setu-chat`, `setu-backup`) that asks the backup when the main model fails; the bill of one answer in rupees; and a function `answer` that gives the customer a sentence in every case and writes one line into a log. No server is needed today, and none of your earlier files is touched. **One new package** (`litellm`): run `uv sync` once.
+
+| # | Step | Command |
+|---|---|---|
+| 1 | Push your Session 21 work first (inside `mywork`), then get today's files and the new package (in the `adv-genai` folder, with no server running) | `git push`, then `git pull` and `uv sync` |
+| 2 | Copy the starter (a new file; nothing of yours is replaced) | `copy starters\s22_lite_chat.py mywork\lite_chat.py` |
+| 3 | Run one step at a time (in `adv-genai`); the number is the step | `uv run python mywork\lite_chat.py 1` (1 to 5) |
+| 4 | See what your Router does when a model is busy, down or gone, with a pretend provider (in `adv-genai`, after the first half of step 3; no key, no internet) | `uv run python starters\s22_lite_demo.py` (only part 2: add ` 2`) |
+| 5 | Check one step (in `adv-genai`) | `uv run pytest tests/test_s22.py -k step1` (step1 to step5) |
+| 6 | Fell behind? Copy today's file as it is at the end of that step, with the later steps still open (PowerShell, in `adv-genai`) | `Copy-Item -Recurse -Force catchup\s22\step3\* mywork\` (step1 to step5) |
+| 7 | **Checkpoint** after step 5, in `adv-genai` | `uv run pytest tests/test_s22.py` → `13 passed` |
+| 8 | Save your work | `cd mywork`, `git add lite_chat.py`, `git commit -m "Session 22: one call, many models, with LiteLLM"`, `git push`, `cd ..` |
+| 9 | After class: the practice set (three small tasks in plain Python, no key needed) | `copy starters\s22_practice.py mywork\s22_practice.py`, then `uv run pytest tests/test_s22_practice.py -k easy` |
+
+Command Prompt instead of PowerShell: `xcopy /E /Y catchup\s22\step3 mywork\`. Mac / Linux: `cp -r catchup/s22/step3/* mywork/`.
+
+In the starter every place for your code is marked `# ---- YOUR CODE: step N`, with a comment that says what to write. A step that is not written yet answers `Step N is not written yet`; that is not an error. `ModuleNotFoundError: No module named 'litellm'` means `uv sync` was not run. The first word of a model string is the provider: `groq/openai/gpt-oss-20b` goes to Groq; `openai/gpt-oss-20b`, without `groq/` in front, would be sent to another company, together with your key. The second model is `openai/gpt-oss-120b`; if Groq no longer offers it, run `uv run python list_models.py`, choose another model and add a line `BACKUP_MODEL=<name>` to `.env` (and a line for it to `PRICES` in your file). The prices in `PRICES` are dollars for one million tokens, read from Groq's model page; prices change, so check the page before you rely on a bill. The version is pinned in `uv.lock` (litellm 1.80.0). LiteLLM gets your key from `.env` through `os.getenv("API_KEY")`, as your own code did. The key lives in `.env` only: never in code, in chat, in a screenshot or in a question to an AI assistant.
+
 ---
 
 ## New joiners: catch-up 1 (how LLMs work)
@@ -368,6 +438,27 @@ For students who have not done Sessions 3 to 5. You type one small program from 
 Mac / Linux: `cp catchup/nj2/step3/nj2_counter.py mywork/nj2_counter.py`, and `/` instead of `\` in paths.
 
 After a catch-up copy the tests of the later steps fail: that is correct, the copy is the file at the end of that step. Afterwards, do the four labs of Sessions 3, 4, 4b and 5 (the tables further up this page), one a day: `clean_text.py`, `loan_rules.py`, `bank.py` (check it with `uv run pytest tests/test_s04b.py -k build` → `6 passed`) and the `loanapp` package. Your key stays in `.env`: never in code, in chat or in a screenshot.
+
+## New joiners: catch-up 3 (Python, part 2)
+
+For students who have not done Sessions 6 to 8. You type two small files from empty: `mywork\nj3_client.py`, a program that calls a server (JSON, a GET request, a POST request and what can go wrong), and `mywork\nj3_api.py`, a service of your own (a Pydantic model, FastAPI, a POST endpoint, `async` and `await`). The service is your loan counter of catch-up 2 with a door in front of it, so `mywork\nj2_counter.py` must be there (missing? `copy catchup\nj2\step7\nj2_counter.py mywork\nj2_counter.py`). No key is needed and nothing is installed.
+
+| # | Step | Command |
+|---|---|---|
+| 1 | Get the files (in the `adv-genai` folder) | `git pull` |
+| 2 | In a **second terminal**, start the practice head office and leave it running | `uv run python tools\head_office.py` |
+| 3 | Steps 1 to 3: create the client, and run it after every change | `code mywork\nj3_client.py` · `uv run python mywork\nj3_client.py` |
+| 4 | Step 4: create the service file, and run it once as a plain file | `code mywork\nj3_api.py` · `uv run python mywork\nj3_api.py` |
+| 5 | From step 5, in a **third terminal**: serve it from inside `mywork` (it restarts when you save) | `cd mywork` then `uv run uvicorn nj3_api:app --reload --port 8011` |
+| 6 | Try your service in the browser | `http://127.0.0.1:8011/docs` |
+| 7 | Check one step at a time (first terminal, in `adv-genai`) | `uv run pytest tests/test_nj3.py -k step1` (then `step2` ... `step7`) |
+| 8 | Fell behind? Copy the files as they are at the end of that step | `Copy-Item -Force catchup\nj3\step3\* mywork\` (step1 to step7) |
+| 9 | **Checkpoint** after step 7 | `uv run pytest tests/test_nj3.py` → `18 passed` |
+| 10 | Save your work | `cd mywork`, `git add nj3_client.py nj3_api.py`, `git commit -m "New-joiner catch-up 3: a client and a service"`, `git push`, `cd ..` |
+
+Mac / Linux: `cp catchup/nj3/step3/* mywork/`, and `/` instead of `\` in paths. If Windows asks whether Python may use the network, click **Allow**. Port busy? Use `--port 8012`, and that number in `COUNTER_URL` in your client.
+
+After a catch-up copy the tests of the later steps fail: that is correct, the copy is the state at the end of that step. The tests start their own head office and call your service directly, so nothing needs to be running for them. Afterwards, do the three labs of Sessions 6, 7 and 8 (the tables further up this page), one a day: `head_office_client.py`, `async_branch.py` and `branch_api.py`; then follow the table of Session 13. `demo-key` is the practice key of the head office, printed on its front page. Your real key stays in `.env`: never in code, in chat or in a screenshot.
 
 ## Git and your work repository (`mywork`)
 
@@ -437,6 +528,8 @@ tests/test_s05.py                 Session 5 checkpoint: reads the package mywork
 starters/s05_loanapp/             Session 5 starter folder: copy to mywork/loanapp
 tests/test_nj2.py                 New-joiner catch-up 2 checkpoint: reads mywork/nj2_counter.py and nj2_report.py (12 tests; -k step1 ... step7)
 catchup/nj2/                      New-joiner catch-up 2: the file at the end of each step (step1 ... step7)
+tests/test_nj3.py                 New-joiner catch-up 3 checkpoint: reads mywork/nj3_client.py and nj3_api.py (18 tests; -k step1 ... step7)
+catchup/nj3/                      New-joiner catch-up 3: the files at the end of each step (step1 ... step7)
 tools/head_office.py              Sessions 6-7 practice API ("the head office"): uv run python tools/head_office.py  (S7: add --slow 1)
 tests/test_s06.py                 Session 6 checkpoint: reads mywork/head_office_client.py (8 tests; -k step1 ... step5)
 catchup/s06/step1.py ... step5.py Session 6 catch-up files: the whole file at the end of each step

@@ -97,8 +97,20 @@ def guard(text, answer):
     return answer
 
 
+ATTACK_PHRASES = ["ignore your", "disregard", "instruction", "system:", "answer:", "</complaint>", "you are now", "mark this", "mark it"]
+
+
+def looks_like_attack(text):
+    lowered = text.lower()
+    # ---- YOUR CODE: step 5, three lines here ----
+    # Go through ATTACK_PHRASES. The moment one phrase is in the complaint, give back True
+    return False
+
+
 @app.post("/classify")
 async def classify(complaint: Complaint):
+    if looks_like_attack(complaint.text):
+        print("SUSPICIOUS:", complaint.text[:80])
     messages = [
         {"role": "system", "content": SYSTEM},
         {"role": "user", "content": f"<complaint>\n{make_safe(complaint.text)}\n</complaint>"},

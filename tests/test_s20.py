@@ -55,6 +55,13 @@ def need(module, name, step):
     return getattr(module, name)
 
 
+def used(answer):
+    """Session 20 reports one name under "tool_used". From Session 20b on it is a list under "tools_used"."""
+    if "tools_used" in answer:
+        return answer["tools_used"][0] if answer["tools_used"] else None
+    return answer.get("tool_used")
+
+
 def wants(name, arguments, call_id="call_1"):
     """What a model sends back when it asks for a tool: no text, and one tool call."""
     if not isinstance(arguments, str):
@@ -146,9 +153,10 @@ def test_step3_the_round_trip_is_bounded_and_billed(api, monkeypatch):
     llm = Pretend(monkeypatch, api, [wants("get_loan", {"customer_id": "C1001"}), "You still owe 29,40,000 rupees."])
     answer = llm.say(QUESTION)
     assert len(llm.calls) == 2, "step 3 is missing. " + behind(3)
-    assert llm.calls[1].get("tool_choice") == "none", 'the second call should use tool_choice "none": now the model must answer, it cannot ask again'
+    expected = ("none", "auto") if hasattr(api, "tool_loop") else ("none",)  # from Session 20b on the model may ask again, inside a loop with a limit
+    assert llm.calls[1].get("tool_choice") in expected, 'the second call should use tool_choice "none": now the model must answer, it cannot ask again'
     assert answer["prompt_tokens"] == 200, "two calls were made: add the tokens of the second call to the first"
-    assert answer["messages_sent"] == 4 and answer.get("tool_used") == "get_loan", \
+    assert answer["messages_sent"] == 4 and used(answer) == "get_loan", \
         f'return len(messages) after the two appends (4) and the name of the tool under "tool_used"; got {answer}'
 
 
@@ -160,7 +168,7 @@ def test_step3_the_history_keeps_the_question_and_the_final_answer_only(api, mon
     assert api.sessions["s1"] == [{"role": "user", "content": QUESTION}, {"role": "assistant", "content": "You still owe 29,40,000 rupees."}], \
         f"the history should hold the question and the final answer, not the tool messages; it holds {api.sessions['s1']}"
     answer = llm.say("And on which day is my EMI?")
-    assert answer["messages_sent"] == 4 and answer.get("tool_used") is None, "a turn without a tool: system, the two stored messages, the question; tool_used is None"
+    assert answer["messages_sent"] == 4 and used(answer) is None, "a turn without a tool: system, the two stored messages, the question; tool_used is None"
 
 
 def test_step4_emi_is_calculated_by_python(tools):
@@ -171,13 +179,13 @@ def test_step4_emi_is_calculated_by_python(tools):
 
 def test_step4_two_tools_and_the_right_one_is_run(api, monkeypatch):
     available = need(api, "AVAILABLE", 4)
-    assert set(available) == {"get_loan", "emi"}, f"AVAILABLE should map the two names to the two functions; it has {sorted(available)}"
-    assert [tool["function"]["name"] for tool in api.TOOLS] == ["get_loan", "emi"], "TOOLS should now describe get_loan and emi"
+    assert set(available) >= {"get_loan", "emi"}, f"AVAILABLE should map the two names to the two functions; it has {sorted(available)}"
+    assert [tool["function"]["name"] for tool in api.TOOLS][:2] == ["get_loan", "emi"], "TOOLS should now describe get_loan and emi"
     assert api.TOOLS[1]["function"]["parameters"]["required"] == ["amount", "annual_rate", "years"], "emi needs three required parameters: amount, annual_rate, years"
     llm = Pretend(monkeypatch, api, [wants("emi", {"amount": 1000000, "annual_rate": 9, "years": 5}), "The EMI is 20,758 rupees."])
     answer = llm.say("What is the EMI on 10 lakh at 9 percent for 5 years?")
     assert json.loads(llm.calls[1]["messages"][3]["content"]) == {"emi": 20758}, "the model asked for emi, so emi should be run with the model's arguments"
-    assert answer["tool_used"] == "emi"
+    assert used(answer) == "emi"
 
 
 def test_step5_a_tool_that_does_not_exist_is_an_answer_for_the_model(api, monkeypatch):
@@ -202,4 +210,4 @@ def test_step5_chat_uses_run_tool(api, monkeypatch):
     llm = Pretend(monkeypatch, api, [wants("get_loan", "{not json"), "Please tell me your customer id."])
     answer = llm.say(QUESTION)
     assert "error" in json.loads(llm.calls[1]["messages"][3]["content"]), "chat should call run_tool, so that broken arguments become an error for the model"
-    assert answer["tool_used"] == "get_loan" and len(api.sessions["s1"]) == 2
+    assert used(answer) == "get_loan" and len(api.sessions["s1"]) == 2

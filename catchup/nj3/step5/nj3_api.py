@@ -1,0 +1,32 @@
+# New-joiner catch-up 3 · the service · end of step 5: two GET endpoints
+# Run from inside mywork:  uv run uvicorn nj3_api:app --reload --port 8011
+# Then open http://127.0.0.1:8011/docs
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+PRODUCTS = {"home": 8.5, "car": 9.5, "personal": 12.0}
+
+
+class LoanForm(BaseModel):
+    """The application form as it arrives from outside. Every box is checked."""
+    name: str = Field(min_length=1)
+    monthly_income: float = Field(gt=0)
+    existing_emi: float = Field(ge=0)
+    credit_score: int = Field(ge=300, le=900)
+    requested_emi: float = Field(gt=0)
+    amount: int = Field(gt=0)
+
+
+app = FastAPI(title="Setu Bank Loan Counter")
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/products/{name}")
+def get_product(name: str):
+    if name not in PRODUCTS:
+        raise HTTPException(status_code=404, detail=f"no product called {name}")
+    return {"product": name, "rate": PRODUCTS[name]}

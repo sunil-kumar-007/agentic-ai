@@ -38,15 +38,15 @@ This file says what is planned and what is built. `BUILD_LOG.md` says what each 
 | 18 | S8b | 0 | An agent behind your API (CrewAI crew served by FastAPI) | yes | yes, 30 Nov | yes | Taught after S13 |
 | 19 | CP1 | 0+1 | Checkpoint project: Complaint Desk | yes |  |  | Taught in class time. Brief to be adjusted for its position after S13 and S8b |
 | 20 | S14 | 2 | Prompts that hold up | yes |  |  | Corrections of 6 Dec in `instructor\S14\S14_script_corrections.md` applied to the teaching script on 7 Dec 2026 (changes 1, 2, 4, 5, 6, 7; change 3 asks for no change). Source: `instructor\_build\examples_s14\script.md` |
-| 21 | S17 | 2 | Measure it: golden set, scoring, LLM judge | yes, 6 Dec 2026 |  |  | Needed for Wed 9 Dec 2026 |
-| 22 | S18 | 2 | Attack it: prompt injection, defences, output guard | yes, 6 Dec 2026 |  |  |  |
+| 21 | S17 | 2 | Measure it: golden set, scoring, LLM judge | yes, 6 Dec 2026 |  |  | Changed on 11 Dec 2026 at Ajit's request: `eval_prompt.py` and `judge.py` are starters with one function each to fill in. Dry-run corrections of 7 Dec (`DRYRUN_LOG.md`, points 1, 2, 3, 5, 9) applied to the teaching script on 11 Dec 2026. Source: `instructor\S17\source\` |
+| 22 | S18 | 2 | Attack it: prompt injection, defences, output guard | yes, 6 Dec 2026 |  |  | Changed on 11 Dec 2026 at Ajit's request: helper files given complete, `branch_api.py` given with three functions to fill in. Dry-run corrections of 8 Dec not applied. Source: `instructor\S18\source\` |
 | 23 | S19 | 3 | Chat state and memory | yes, 7 Dec 2026 |  |  |  |
 | 24 | S20 | 3 | Function calling | yes, 8 Dec 2026 |  |  |  |
 | 25 | NJ2 | extra | New-joiner catch-up 2: Python, part 1 (S3 to S5) | yes, 9 Dec 2026 |  |  | Outside the 75 |
-| 26 | NJ3 | extra | New-joiner catch-up 3: Python, part 2 (S6 to S8) |  |  |  | Outside the 75 |
-| 27 | S20b | 3 | Function calling II: the tool loop by hand |  |  |  |  |
-| 28 | S21 | 3 | LangChain |  |  |  | Earlier-format folder in genai-agents-course |
-| 29 | S22 | 3 | LiteLLM |  |  |  | Earlier-format folder in genai-agents-course |
+| 26 | NJ3 | extra | New-joiner catch-up 3: Python, part 2 (S6 to S8) | yes, 10 Dec 2026 |  |  | Outside the 75 |
+| 27 | S20b | 3 | Function calling II: the tool loop by hand | yes, 11 Dec 2026 |  |  |  |
+| 28 | S21 | 3 | LangChain | yes, 12 Dec 2026 |  |  | Earlier-format folder in genai-agents-course |
+| 29 | S22 | 3 | LiteLLM | yes, 13 Dec 2026 |  |  | Earlier-format folder in genai-agents-course |
 | 30 | S23 | 3 | Serving with FastAPI and streaming (SSE) |  |  |  | Earlier-format folder in genai-agents-course |
 | 31 | S23b | 3 | Gateway and Docker |  |  |  | Earlier-format folder in genai-agents-course |
 | 32 | MP1 | 3 | Mini-Project 1: ShopAssist |  |  |  | Taught in class time |
